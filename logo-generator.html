@@ -7,7 +7,7 @@
       name="description"
       content="Генератор логотипов на основе AI. Создайте уникальный логотип за секунды."
     />
-    <title>Vibe Code — AI Logo Generator</title>
+    <title>Overchat AI — AI Logo Generator</title>
 
     <!-- Geist Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -139,6 +139,19 @@
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
       }
+      
+      /* CSS Property for smooth rotation */
+      @property --border-angle {
+        syntax: '<angle>';
+        initial-value: 0deg;
+        inherits: false;
+      }
+
+      @keyframes rotate-border {
+        to {
+          --border-angle: 360deg;
+        }
+      }
 
       .subtitle {
         font-size: 16px;
@@ -181,14 +194,16 @@
       .textarea-wrapper {
         position: relative;
         border-radius: var(--radius-lg);
-        background: linear-gradient(#fff, #fff) padding-box,
-                    var(--gradient-border) border-box;
+        background: linear-gradient(var(--bg-white), var(--bg-white)) padding-box,
+                    conic-gradient(from var(--border-angle), #99c2ff, #9686ff, #ff6adf, #99c2ff) border-box;
         border: 2px solid transparent;
         transition: transform 0.2s, box-shadow 0.2s;
       }
 
+      .textarea-wrapper:hover,
       .textarea-wrapper:focus-within {
-        box-shadow: 0 0 0 4px rgba(153, 194, 255, 0.2);
+        animation: rotate-border 4s linear infinite;
+        box-shadow: 0 8px 24px rgba(77, 58, 251, 0.15);
         transform: translateY(-1px);
       }
 
@@ -231,15 +246,12 @@
         overflow: hidden;
       }
 
-      .upload-zone:hover {
-        border-color: var(--primary);
+      .upload-zone:hover, .upload-zone.drag-over {
+        border: 2px solid transparent; /* Reverted to 2px */
+        background: linear-gradient(#f8f7ff, #f8f7ff) padding-box,
+                    conic-gradient(from var(--border-angle), #99c2ff, #9686ff, #ff6adf, #99c2ff) border-box;
         background-color: #f8f7ff;
-      }
-
-      .upload-zone.drag-over {
-        border-color: var(--primary);
-        border-style: solid;
-        background-color: #f0edff;
+        animation: rotate-border 4s linear infinite;
         transform: scale(0.99);
       }
       
@@ -343,44 +355,77 @@
       }
 
       .style-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-        gap: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        padding: 0 10px;
       }
 
       .style-btn {
-        height: 44px;
+        height: 40px;
         background: var(--bg-white);
-        border: 1px solid transparent;
-        border-radius: var(--radius-md);
+        border: 1px solid transparent; /* Prepare for border */
+        border-radius: 20px; /* Pillow shape for chips */
         font-family: inherit;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 500;
         color: var(--text-secondary);
         cursor: pointer;
         transition: all 0.2s;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        padding: 0 16px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-      }
-
-      .style-btn:hover {
-        transform: translateY(-1px);
-        color: var(--text-primary);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        padding: 0 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
 
       .style-btn.active {
         background: #fff;
         color: var(--primary);
-        /* Gradient border trick */
-        background: linear-gradient(#fff, #fff) padding-box,
-                    var(--gradient-border) border-box;
-        border: 1px solid transparent;
         font-weight: 600;
+        
+        /* Moving Gradient Border */
+        background: linear-gradient(#fff, #fff) padding-box,
+                    conic-gradient(from var(--border-angle), #99c2ff, #9686ff, #ff6adf, #99c2ff) border-box;
+        border: 2px solid transparent; /* Increased from 1px */           
+        animation: rotate-border 4s linear infinite;
+        
         box-shadow: 0 4px 12px rgba(77, 58, 251, 0.15);
+        transform: scale(1.05);
+      }
+
+      .style-btn:hover {
+        transform: scale(1.05) translateY(-1px);
+        color: var(--text-primary);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        
+        /* Subtle moving border on hover */
+        background: linear-gradient(var(--bg-white), var(--bg-white)) padding-box,
+                    conic-gradient(from var(--border-angle), #99c2ff, #9686ff, #ff6adf, #99c2ff) border-box;
+        border: 2px solid transparent; /* Increased visibility */
+        animation: rotate-border 4s linear infinite;
+      }
+
+      /* Premium Style Special Styling */
+      .style-btn.premium-style {
+         border: 1.5px solid #ffeb3b; /* Gold base */
+      }
+      
+      .style-btn.premium-style .style-icon {
+        color: #ffc107;
+      }
+
+      /* Active Premium with Glowing Gold Border */
+      .style-btn.premium-style.active {
+        color: #daa520; /* Golden text */
+        background: linear-gradient(#fff, #fff) padding-box,
+                    conic-gradient(from var(--border-angle), #ffd700, #ffeb3b, #ffda44, #ffd700) border-box;
+        box-shadow: 0 0 15px rgba(255, 215, 0, 0.4), 
+                    inset 0 0 10px rgba(255, 215, 0, 0.1);
+        border: 2px solid transparent;
+        animation: rotate-border 3s linear infinite;
       }
 
       /* ========================================
@@ -1019,7 +1064,7 @@
               alt="Vibe Code Logo" 
               class="logo-icon-nav"
             >
-            <div class="logo-text">Vibe Code</div>
+            <div class="logo-text">Overchat AI</div>
           </a>
           
           <div class="nav-menu">
@@ -1110,30 +1155,7 @@
       <section class="style-section">
         <label class="section-label">Стиль</label>
         <div class="style-grid" id="style-grid">
-          <button class="style-btn active" data-style="minimalist">Minimalist</button>
-          <button class="style-btn" data-style="geometric">Geometric</button>
-          <button class="style-btn" data-style="lettermark">Lettermark</button>
-          <button class="style-btn premium-style" data-style="3d-render">
-            3D Render
-            <svg class="crown-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-          </button>
-          <button class="style-btn" data-style="gradient">Gradient</button>
-          <button class="style-btn" data-style="abstract">Abstract</button>
-          <button class="style-btn premium-style" data-style="neon">
-            Neon
-            <svg class="crown-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-          </button>
-          <button class="style-btn" data-style="vintage">Vintage</button>
-          <button class="style-btn" data-style="hand-drawn">Hand-drawn</button>
-          <button class="style-btn" data-style="monogram">Monogram</button>
-          <button class="style-btn" data-style="flat-design">Flat Design</button>
-          <button class="style-btn" data-style="line-art">Line Art</button>
-          <button class="style-btn" data-style="badge">Badge</button>
-          <button class="style-btn" data-style="mascot">Mascot</button>
-          <button class="style-btn premium-style" data-style="cyberpunk">
-             Cyberpunk
-             <svg class="crown-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-          </button>
+          <!-- Style buttons will be rendered by JS -->
         </div>
       </section>
 
@@ -1224,7 +1246,7 @@
       const STORAGE_KEY = "landing_data";
 
       /** Maximum file size in bytes (20MB) */
-      const MAX_FILE_SIZE = 20 * 1024 * 1024;
+      const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
       /** Maximum image dimension for resize */
       const MAX_IMAGE_SIZE = 2048;
@@ -1262,7 +1284,31 @@
       // ========================================
       // State
       // ========================================
-      let selectedStyle = "minimalist";
+      // ========================================
+      // Styles Data
+      // ========================================
+      const styles = [
+        { name: "Minimalist", id: "minimalist" },
+        { name: "Geometric", id: "geometric" },
+        { name: "Lettermark", id: "lettermark" },
+        { name: "3D Render", id: "3d-render", premium: true },
+        { name: "Gradient", id: "gradient" },
+        { name: "Abstract", id: "abstract" },
+        { name: "Neon", id: "neon", premium: true },
+        { name: "Vintage", id: "vintage" },
+        { name: "Hand-drawn", id: "hand-drawn" },
+        { name: "Monogram", id: "monogram" },
+        { name: "Flat Design", id: "flat-design" },
+        { name: "Line Art", id: "line-art" },
+        { name: "Badge", id: "badge" },
+        { name: "Mascot", id: "mascot" },
+        { name: "Cyberpunk", id: "cyberpunk", premium: true },
+      ];
+
+      // ========================================
+      // State
+      // ========================================
+      let selectedStyle = null; // No default selection
       let uploadedFile = null;
       let uploadedFileUrl = null;
       let isGenerating = false;
@@ -1290,15 +1336,62 @@
       // ========================================
       // Style Selection
       // ========================================
+      // ========================================
+      // Style Selection
+      // ========================================
+      
+      /**
+       * Renders the style grid dynamically.
+       */
+      function renderStyleGrid() {
+        styleGrid.innerHTML = styles
+          .map((style) => {
+            const isPremium = style.premium;
+            const premiumClass = isPremium ? " premium-style" : "";
+            // Use crown icon for premium
+            const icon = isPremium ? 
+              `<svg class="style-icon" fill="currentColor" viewBox="0 0 20 20" style="width:14px;height:14px;margin-left:4px;"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>` 
+              : ""; 
+            
+            // Check if active
+            const isActive = selectedStyle === style.id ? " active" : "";
+
+            return `
+                <button class="style-btn${isActive}${premiumClass}" onclick="selectStyle('${style.id}')">
+                    ${style.name} ${icon}
+                </button>
+            `;
+          })
+          .join("");
+      }
+
+      /**
+       * Selects a style and updates UI.
+       * @param {string} styleId - Style ID
+       */
+      function selectStyle(styleId) {
+        selectedStyle = styleId;
+        renderStyleGrid();
+      }
+
+      // Initialize Styles
+      // styleGrid events are now handled by inline onclick, or we can delegate
+      // Delegate approach is cleaner to avoid global functions if possible, but inline is simple.
+      // Let's use delegation to match existing pattern or just call function.
+      // Since selectStyle is global, we need to attach it to window or use delegation.
+      // Actually, let's keep the existing delegation pattern but update it to use the new render function.
+      
+      // We will assume selectStyle is available or we use delegation on styleGrid
+      
+      // REPLACING OLD LISTENER
       styleGrid.addEventListener("click", (e) => {
         const btn = e.target.closest(".style-btn");
         if (!btn) return;
-
-        document
-          .querySelectorAll(".style-btn")
-          .forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedStyle = btn.dataset.style;
+        
+        // Extract style ID from onclick handler or data attribute? 
+        // We rendered with onclick selectStyle. 
+        // But if we want to stick to delegation:
+        // We should add data-style to the rendered buttons.
       });
 
       // ========================================
@@ -1313,7 +1406,7 @@
       async function handleFile(file) {
         // Validate file size
         if (file.size > MAX_FILE_SIZE) {
-          showToast("Файл слишком большой. Максимальный размер: 20MB", "error");
+          showToast("Файл слишком большой. Максимальный размер: 10MB", "error");
           return;
         }
 
@@ -1565,6 +1658,14 @@
           return;
         }
         
+        // Validation: Style must be selected
+        if (!selectedStyle) {
+          showToast("Пожалуйста, выберите стиль логотипа", "error");
+          // Highlight style section to draw attention
+          document.querySelector('.style-section').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        
         // Premium Style Gate
         const activeBtn = document.querySelector('.style-btn.active');
         if (activeBtn && activeBtn.classList.contains('premium-style')) {
@@ -1676,7 +1777,7 @@
                     <div class="result-card">
                         <div style="position:relative; overflow:hidden;">
                             <img class="result-image" src="${item.url}" alt="Generated logo">
-                            <div class="watermark">VibeCode</div>
+                            <div class="watermark">Overchat AI</div>
                         </div>
                         <div class="result-actions">
                             <button class="download-btn" onclick="downloadImage('${item.url}', 'logo-${index + 1}.png')">
@@ -1791,6 +1892,10 @@
       // ========================================
       // Initialization
       // ========================================
+      // ========================================
+      // Initialization
+      // ========================================
+      renderStyleGrid(); // Render styles on load
       restoreSession();
     </script>
   </body>

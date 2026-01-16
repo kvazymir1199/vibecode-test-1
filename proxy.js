@@ -136,9 +136,10 @@ export default {
       }
 
       // FAL API key from environment or hardcoded (for development)
-      const falKey =
-        env?.FAL_KEY ||
-        "0c3df0f8-8091-427d-8bde-5795d51a8218:814ffa4ab35266853f6d2d3199506c3e";
+      if (!env?.FAL_KEY) {
+        throw new Error("Missing FAL_KEY environment variable");
+      }
+      const falKey = env.FAL_KEY;
 
       const falHeaders = {
         "Content-Type": "application/json",
