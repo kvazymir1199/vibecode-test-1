@@ -22,25 +22,38 @@
 
     <style>
       /* ========================================
-           CSS Variables (Light Theme)
+           CSS Variables (Monica.im Vibe)
            ======================================== */
       :root {
-        --primary: #4d3afb;
+        --primary: #4d3afb; /* Preserved Brand Color */
         --primary-hover: #3d2fd9;
-        --primary-light: rgba(77, 58, 251, 0.08);
+        
+        /* Gradients */
+        --gradient-primary: linear-gradient(91deg, var(--primary), #8a7cff);
+        --gradient-border: linear-gradient(90deg, #99c2ff, #9686ff, #ff6adf);
+        
+        /* Colors */
         --text-primary: #131416;
-        --text-secondary: #717784;
+        --text-secondary: #5f6368;
         --text-tertiary: #9da2ab;
         --bg-white: #ffffff;
-        --bg-page: #f9f9f9;
+        --bg-page: #fcfbff; /* Soft purple tint */
+        
+        /* Functional */
         --border-color: rgba(113, 119, 132, 0.12);
         --success: #34c759;
         --error: #ec2406;
-        --panel-shadow: 0px 4px 24px rgba(0, 0, 0, 0.04);
+        
+        /* Effects */
+        --panel-shadow: 0px 4px 40px rgba(77, 58, 251, 0.05); /* Softer, colored shadow */
+        
         --radius-sm: 8px;
-        --radius-md: 10px;
-        --radius-lg: 14px;
-        --radius-xl: 16px;
+        --radius-md: 12px; /* Increased */
+        --radius-lg: 16px; /* Increased */
+        --radius-xl: 24px;
+        
+        --input-height: 52px;
+        --btn-height: 56px;
       }
 
       /* ========================================
@@ -61,7 +74,7 @@
       }
 
       body {
-        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         background-color: var(--bg-page);
         color: var(--text-primary);
         line-height: 1.5;
@@ -69,35 +82,76 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 32px 16px;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Ambient Glows */
+      .ambient-glow {
+        position: fixed;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.15;
+        z-index: -1;
+        pointer-events: none;
+      }
+      
+      .glow-1 {
+        top: -200px;
+        left: -100px;
+        background: radial-gradient(circle, #99c2ff 0%, rgba(255,255,255,0) 70%);
+      }
+      
+      .glow-2 {
+        bottom: -200px;
+        right: -100px;
+        background: radial-gradient(circle, #ff6adf 0%, rgba(255,255,255,0) 70%);
       }
 
       /* ========================================
-           Typography
+           Typography & Header
            ======================================== */
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding-top: 20px;
+      }
+
+      .logo-icon {
+        height: 40px;
+        width: auto;
+        display: block;
+      }
+
       h1 {
-        font-size: 40px;
+        font-size: 36px;
         font-weight: 700;
         color: var(--text-primary);
-        text-align: center;
-        margin-bottom: 8px;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.03em;
+        background: linear-gradient(180deg, #131416 0%, #4a4a4a 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
 
       .subtitle {
-        font-size: 18px;
-        font-weight: 500;
+        font-size: 16px;
+        font-weight: 400;
         color: var(--text-secondary);
-        text-align: center;
-        margin-bottom: 32px;
+        max-width: 480px;
+        line-height: 1.6;
       }
 
       .section-label {
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
-        color: var(--text-tertiary);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
+        color: var(--text-primary);
         margin-bottom: 12px;
         display: block;
       }
@@ -106,93 +160,111 @@
            Main Container
            ======================================== */
       .widget-container {
-        background: var(--bg-white);
-        border-radius: 24px;
-        max-width: 900px;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 32px;
+        max-width: 800px;
         width: 100%;
-        padding: 32px;
+        padding: 40px;
         box-shadow: var(--panel-shadow);
       }
 
       /* ========================================
-           Input Section
+           Input Section (Gradient Border)
            ======================================== */
       .input-section {
-        margin-bottom: 24px;
+        margin-bottom: 32px;
+      }
+
+      .textarea-wrapper {
+        position: relative;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(#fff, #fff) padding-box,
+                    var(--gradient-border) border-box;
+        border: 2px solid transparent;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .textarea-wrapper:focus-within {
+        box-shadow: 0 0 0 4px rgba(153, 194, 255, 0.2);
+        transform: translateY(-1px);
       }
 
       .prompt-textarea {
         width: 100%;
-        min-height: 100px;
-        padding: 16px;
-        background-color: var(--bg-page);
-        border: 1px solid var(--border-color);
+        min-height: 120px;
+        padding: 16px 20px;
+        background: transparent;
+        border: none;
         border-radius: var(--radius-lg);
         font-family: inherit;
-        font-size: 15px;
+        font-size: 16px;
         color: var(--text-primary);
         resize: vertical;
-        transition: border-color 0.2s, background-color 0.2s;
-      }
-
-      .prompt-textarea:focus {
         outline: none;
-        border-color: var(--primary);
-        background-color: var(--bg-white);
+        line-height: 1.6;
       }
 
       .prompt-textarea::placeholder {
         color: var(--text-tertiary);
+        font-weight: 300;
       }
 
       /* ========================================
            Upload Section
            ======================================== */
       .upload-section {
-        margin-bottom: 24px;
+        margin-bottom: 32px;
       }
 
       .upload-zone {
-        border: 2px dashed var(--border-color);
+        border: 1.5px dashed var(--border-color);
         border-radius: var(--radius-lg);
-        padding: 32px;
+        padding: 24px;
         text-align: center;
         cursor: pointer;
         transition: all 0.2s;
-        background-color: var(--bg-page);
+        background-color: var(--bg-white);
+        position: relative;
+        overflow: hidden;
       }
 
       .upload-zone:hover {
         border-color: var(--primary);
-        background-color: var(--primary-light);
+        background-color: #f8f7ff;
       }
 
       .upload-zone.drag-over {
         border-color: var(--primary);
-        background-color: var(--primary-light);
-        transform: scale(1.01);
-      }
-
-      .upload-zone.has-file {
         border-style: solid;
-        border-color: var(--success);
+        background-color: #f0edff;
+        transform: scale(0.99);
+      }
+      
+      .upload-zone.has-file {
+         border: 1px solid var(--border-color);
+         padding: 16px;
       }
 
       .upload-icon {
-        width: 48px;
-        height: 48px;
+        width: 32px;
+        height: 32px;
         margin: 0 auto 12px;
-        color: var(--text-tertiary);
+        color: var(--primary); /* Accent color for icon */
+        opacity: 0.8;
       }
 
       .upload-text {
-        font-size: 15px;
-        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-primary);
         margin-bottom: 4px;
       }
 
       .upload-hint {
-        font-size: 13px;
+        font-size: 12px;
         color: var(--text-tertiary);
       }
 
@@ -200,10 +272,11 @@
         display: none;
       }
 
-      /* Preview */
+      /* Preview Layout */
       .upload-preview {
         display: none;
         align-items: center;
+        justify-content: space-between;
         gap: 16px;
       }
 
@@ -214,88 +287,116 @@
       .upload-zone.has-file .upload-placeholder {
         display: none;
       }
-
-      .preview-image {
-        width: 80px;
-        height: 80px;
-        border-radius: var(--radius-md);
-        object-fit: cover;
+      
+      .preview-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        text-align: left;
       }
 
-      .preview-info {
-        flex: 1;
-        text-align: left;
+      .preview-image {
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid rgba(0,0,0,0.05);
       }
 
       .preview-name {
         font-size: 14px;
         font-weight: 500;
         color: var(--text-primary);
-        margin-bottom: 4px;
+        margin-bottom: 2px;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .preview-size {
-        font-size: 13px;
+        font-size: 12px;
         color: var(--text-tertiary);
       }
 
       .preview-remove {
-        background: none;
-        border: none;
+        background: transparent;
+        border: 1px solid rgba(236, 36, 6, 0.2);
         color: var(--error);
         cursor: pointer;
-        padding: 8px;
-        font-size: 14px;
-        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+      
+      .preview-remove:hover {
+        background: rgba(236, 36, 6, 0.05);
       }
 
       /* ========================================
            Style Grid
            ======================================== */
       .style-section {
-        margin-bottom: 24px;
+        margin-bottom: 32px;
       }
 
       .style-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 10px;
       }
 
       .style-btn {
-        height: 40px;
-        background: var(--bg-page);
-        border: 1px solid var(--border-color);
+        height: 44px;
+        background: var(--bg-white);
+        border: 1px solid transparent;
         border-radius: var(--radius-md);
         font-family: inherit;
         font-size: 13px;
         font-weight: 500;
         color: var(--text-secondary);
         cursor: pointer;
-        transition: all 0.15s;
+        transition: all 0.2s;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        padding: 0 12px;
+        padding: 0 16px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
       }
 
       .style-btn:hover {
-        border-color: var(--primary);
-        color: var(--primary);
-        background: var(--primary-light);
+        transform: translateY(-1px);
+        color: var(--text-primary);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
       }
 
       .style-btn.active {
-        background: var(--primary);
-        border-color: var(--primary);
-        color: var(--bg-white);
+        background: #fff;
+        color: var(--primary);
+        /* Gradient border trick */
+        background: linear-gradient(#fff, #fff) padding-box,
+                    var(--gradient-border) border-box;
+        border: 1px solid transparent;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(77, 58, 251, 0.15);
       }
 
       /* ========================================
-           Generate Button
+           Generate Button & Options
            ======================================== */
       .generate-section {
-        margin-bottom: 32px;
+        margin-top: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      .options-row {
+         display: flex;
+         justify-content: center;
+         gap: 24px;
       }
 
       .generate-btn {
@@ -303,36 +404,59 @@
         align-items: center;
         justify-content: center;
         width: 100%;
-        height: 52px;
-        background-color: var(--primary);
+        height: var(--btn-height);
+        background: var(--gradient-primary); /* Gradient background */
         color: var(--bg-white);
         border: none;
         border-radius: var(--radius-lg);
         font-family: inherit;
-        font-size: 15px;
+        font-size: 16px;
         font-weight: 600;
         cursor: pointer;
-        transition: background-color 0.2s, transform 0.1s;
-        gap: 8px;
+        transition: all 0.3s;
+        gap: 10px;
+        box-shadow: 0 8px 20px rgba(77, 58, 251, 0.25);
+        position: relative;
+        overflow: hidden;
       }
 
       .generate-btn:hover:not(:disabled) {
-        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(77, 58, 251, 0.35);
+        filter: brightness(1.05);
       }
 
       .generate-btn:active:not(:disabled) {
         transform: scale(0.98);
       }
+      
+      /* Shine effect */
+      .generate-btn::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+      }
+      
+      .generate-btn:hover::after {
+        left: 100%;
+      }
 
       .generate-btn:disabled {
-        opacity: 0.6;
+        opacity: 0.7;
         cursor: not-allowed;
+        background: #ccc;
+        box-shadow: none;
       }
 
       .generate-btn .spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
+        width: 22px;
+        height: 22px;
+        border: 2.5px solid rgba(255, 255, 255, 0.3);
         border-top-color: white;
         border-radius: 50%;
         animation: spin 0.8s linear infinite;
@@ -345,233 +469,14 @@
       }
 
       /* ========================================
-           Results Gallery
+           Options (Clean Checkboxes)
            ======================================== */
-      .results-section {
-        display: none;
-      }
-
-      .results-section.visible {
-        display: block;
-      }
-
-      .results-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-        gap: 16px;
-      }
-
-      .result-card {
-        background: var(--bg-page);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        transition: transform 0.2s, box-shadow 0.2s;
-      }
-
-      .result-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-      }
-
-      .result-image {
-        width: 100%;
-        aspect-ratio: 1;
-        object-fit: cover;
-        display: block;
-      }
-
-      .result-actions {
-        padding: 12px;
-        display: flex;
-        gap: 8px;
-      }
-
-      .download-btn {
-        flex: 1;
-        height: 36px;
-        background: var(--bg-white);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        font-family: inherit;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--text-primary);
-        cursor: pointer;
-        transition: all 0.15s;
-      }
-
-      .download-btn:hover {
-        border-color: var(--primary);
-        color: var(--primary);
-        background: var(--primary-light);
-      }
-
-      /* Skeleton Loader */
-      .skeleton {
-        background: linear-gradient(
-          90deg,
-          #f0f0f0 25%,
-          #e0e0e0 50%,
-          #f0f0f0 75%
-        );
-        background-size: 200% 100%;
-        animation: skeleton-loading 1.5s infinite;
-      }
-
-      @keyframes skeleton-loading {
-        0% {
-          background-position: 200% 0;
-        }
-        100% {
-          background-position: -200% 0;
-        }
-      }
-
-      .skeleton-card {
-        background: var(--bg-page);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-      }
-
-      .skeleton-image {
-        width: 100%;
-        aspect-ratio: 1;
-      }
-
-      .skeleton-actions {
-        padding: 12px;
-        height: 60px;
-      }
-
-      /* ========================================
-           Toast Notification
-           ======================================== */
-      .toast {
-        position: fixed;
-        bottom: 24px;
-        left: 50%;
-        transform: translateX(-50%) translateY(100px);
-        background: var(--text-primary);
-        color: var(--bg-white);
-        padding: 12px 20px;
-        border-radius: var(--radius-md);
-        font-size: 14px;
-        font-weight: 500;
-        opacity: 0;
-        transition: all 0.3s;
-        z-index: 1000;
-      }
-
-      .toast.visible {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-      }
-
-      .toast.error {
-        background: var(--error);
-      }
-
-      .toast.success {
-        background: var(--success);
-      }
-
-      /* ========================================
-           Popup (Micro-conversion)
-           ======================================== */
-      .popup-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        visibility: hidden;
-        transition: all 0.3s;
-        z-index: 1000;
-      }
-
-      .popup-overlay.visible {
-        opacity: 1;
-        visibility: visible;
-      }
-
-      .popup {
-        background: var(--bg-white);
-        border-radius: var(--radius-xl);
-        padding: 32px;
-        max-width: 400px;
-        width: 90%;
-        transform: scale(0.9);
-        transition: transform 0.3s;
-      }
-
-      .popup-overlay.visible .popup {
-        transform: scale(1);
-      }
-
-      .popup-title {
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin-bottom: 8px;
-        text-align: center;
-      }
-
-      .popup-text {
-        font-size: 15px;
-        color: var(--text-secondary);
-        margin-bottom: 24px;
-        text-align: center;
-      }
-
-      .popup-btn {
-        display: block;
-        width: 100%;
-        height: 48px;
-        background: var(--primary);
-        color: var(--bg-white);
-        border: none;
-        border-radius: var(--radius-lg);
-        font-family: inherit;
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background-color 0.2s;
-      }
-
-      .popup-btn:hover {
-        background: var(--primary-hover);
-      }
-
-      .popup-close {
-        display: block;
-        margin-top: 16px;
-        background: none;
-        border: none;
-        color: var(--text-tertiary);
-        font-size: 14px;
-        cursor: pointer;
-        width: 100%;
-        text-align: center;
-      }
-
-      /* ========================================
-           Checkbox Options
-           ======================================== */
-      .options-section {
-        display: flex;
-        gap: 16px;
-        margin-bottom: 16px;
-      }
-
       .option-checkbox {
         display: flex;
         align-items: center;
         gap: 8px;
         cursor: pointer;
+        user-select: none;
       }
 
       .option-checkbox input {
@@ -581,12 +486,13 @@
       .option-checkbox .checkbox-icon {
         width: 20px;
         height: 20px;
-        border: 2px solid var(--border-color);
-        border-radius: 4px;
+        border: 1.5px solid var(--border-color);
+        border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.15s;
+        transition: all 0.2s;
+        background: #fff;
       }
 
       .option-checkbox:hover .checkbox-icon {
@@ -603,72 +509,554 @@
         height: 12px;
         color: white;
         opacity: 0;
-        transition: opacity 0.15s;
+        transition: opacity 0.2s;
+        transform: scale(0.8);
       }
 
       .option-checkbox input:checked + .checkbox-icon svg {
         opacity: 1;
+        transform: scale(1);
       }
 
       .option-label {
         font-size: 14px;
         color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      /* ========================================
+           Results Gallery
+           ======================================== */
+      .results-section {
+        display: none;
+        margin-top: 40px;
+        border-top: 1px solid rgba(0,0,0,0.05);
+        padding-top: 32px;
+      }
+
+      .results-section.visible {
+        display: block;
+        animation: fadeIn 0.5s ease-out;
+      }
+      
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+
+      @media (max-width: 768px) {
+        .results-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .result-card {
+        background: var(--bg-white);
+        border: 1px solid transparent; /* Prepare for hover border */
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      }
+
+      .result-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+      }
+
+      .result-image {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s;
+      }
+      
+      .result-card:hover .result-image {
+         transform: scale(1.03);
+      }
+
+      .result-actions {
+        padding: 12px;
+        background: #fff;
+        position: relative;
+        z-index: 2;
+      }
+
+      .download-btn {
+        width: 100%;
+        height: 38px;
+        background: #f4f6f8;
+        border: none;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .download-btn:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+      }
+
+      /* Skeleton Loader */
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          #f0f0f0 25%,
+          #e6e6e6 50%,
+          #f0f0f0 75%
+        );
+        background-size: 200% 100%;
+        animation: skeleton-loading 1.5s infinite;
+      }
+
+      @keyframes skeleton-loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+
+      .skeleton-card {
+        background: #fff;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      }
+
+      .skeleton-image {
+        width: 100%;
+        aspect-ratio: 1;
+      }
+
+      .skeleton-actions {
+        padding: 12px;
+        height: 62px;
+      }
+
+      /* ========================================
+           Toast Notification
+           ======================================== */
+      .toast {
+        position: fixed;
+        bottom: 32px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: rgba(19, 20, 22, 0.95);
+        backdrop-filter: blur(8px);
+        color: var(--bg-white);
+        padding: 14px 24px;
+        border-radius: 50px; /* Pill shape */
+        font-size: 14px;
+        font-weight: 500;
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 1000;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      }
+
+      .toast.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .toast.error {
+        background: #ff4d4f;
+      }
+
+      .toast.success {
+        background: #00b96b;
+      }
+
+      /* ========================================
+           Popup
+           ======================================== */
+      .popup-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(19, 20, 22, 0.4);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s;
+        z-index: 1000;
+      }
+
+      .popup-overlay.visible {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .popup {
+        background: var(--bg-white);
+        border-radius: 24px;
+        padding: 40px;
+        max-width: 420px;
+        width: 90%;
+        transform: scale(0.95) translateY(10px);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        text-align: center;
+      }
+
+      .popup-overlay.visible .popup {
+        transform: scale(1) translateY(0);
+      }
+
+      .popup-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+      }
+
+      .popup-text {
+        font-size: 16px;
+        color: var(--text-secondary);
+        margin-bottom: 32px;
+        line-height: 1.5;
+      }
+
+      .popup-btn {
+        width: 100%;
+        height: 52px;
+        background: var(--gradient-primary);
+        color: var(--bg-white);
+        border: none;
+        border-radius: 16px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .popup-btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .popup-close {
+        margin-top: 20px;
+        background: none;
+        border: none;
+        color: var(--text-tertiary);
+        font-size: 14px;
+        cursor: pointer;
+        padding: 8px;
+        transition: color 0.2s;
+      }
+      
+      .popup-close:hover {
+        color: var(--text-primary);
       }
 
       /* ========================================
            Responsive
            ======================================== */
       @media (max-width: 640px) {
-        body {
-          padding: 16px;
-        }
-
-        h1 {
-          font-size: 28px;
-        }
-
-        .subtitle {
-          font-size: 16px;
-        }
-
-        .widget-container {
-          padding: 20px;
-        }
-
-        .style-grid {
-          grid-template-columns: repeat(2, 1fr);
-        }
-
-        .results-grid {
-          grid-template-columns: repeat(2, 1fr);
-        }
-
-        .options-section {
-          flex-direction: column;
-          gap: 12px;
-        }
-      }
-
-      @media (max-width: 320px) {
-        .style-grid {
-          grid-template-columns: 1fr 1fr;
-        }
+        body { padding: 16px; }
+        .widget-container { padding: 24px; border-radius: 24px; }
+        h1 { font-size: 28px; }
+        .style-grid { grid-template-columns: repeat(2, 1fr); }
+        .options-row { flex-direction: column; align-items: center; gap: 16px; }
       }
     </style>
   </head>
   <body>
-    <h1>🎨 AI Logo Generator</h1>
-    <p class="subtitle">Создайте уникальный логотип за секунды</p>
+    <!-- Background Glows -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <!-- Navigation Bar Styles -->
+    <style>
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 74px;
+        background-color: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        z-index: 1000;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .nav-container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+      }
+
+      .brand {
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: opacity 0.2s;
+      }
+      
+      .brand:hover {
+        opacity: 0.8;
+      }
+
+      .logo-icon-nav {
+        height: 32px;
+        width: auto;
+      }
+
+      .logo-text {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+      }
+
+      .nav-menu {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+
+      .nav-link {
+        text-decoration: none;
+        color: rgba(24, 24, 24, 0.7);
+        font-size: 15px;
+        font-weight: 500;
+        transition: color 0.2s ease;
+      }
+
+      .nav-link:hover {
+        color: var(--primary);
+      }
+      
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .purple-button {
+        background-color: var(--primary);
+        color: #ffffff;
+        padding: 0 20px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        box-shadow: inset 0 -2px 0 0 rgba(0, 0, 0, 0.2), 
+                    inset 0 2px 0 0 rgba(255, 255, 255, 0.2),
+                    0 4px 12px rgba(77, 58, 251, 0.2);
+        transition: transform 0.1s ease, box-shadow 0.2s;
+      }
+
+      .purple-button:hover {
+        transform: translateY(-1px);
+        box-shadow: inset 0 -2px 0 0 rgba(0, 0, 0, 0.2), 
+                    inset 0 2px 0 0 rgba(255, 255, 255, 0.2),
+                    0 8px 20px rgba(77, 58, 251, 0.3);
+      }
+
+      .purple-button:active {
+        transform: translateY(1px);
+        box-shadow: inset 0 2px 0 0 rgba(0, 0, 0, 0.2);
+      }
+      
+      .burger-menu {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+      }
+      
+      .burger-line {
+        width: 22px;
+        height: 2px;
+        background-color: var(--text-primary);
+        border-radius: 2px;
+      }
+
+      /* Spacer for fixed header */
+      header {
+        margin-top: 60px; /* Push content down */
+      }
+
+        @media (max-width: 768px) {
+        .nav-menu {
+          display: none;
+        }
+        .burger-menu {
+          display: flex;
+        }
+        .purple-button {
+          display: none; /* Hide on small mobile, kept burger */
+        }
+        .nav-right .purple-button {
+           display: flex; /* Keep CTA visible if space permits, or hide */
+        }
+      }
+
+      /* Growth Hacking Styles */
+      .watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 24px;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.5);
+        pointer-events: none;
+        z-index: 10;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        width: 100%;
+        text-align: center;
+      }
+      
+      .result-card.blurred {
+        position: relative;
+        cursor: pointer;
+      }
+      
+      .result-card.blurred .result-image {
+        filter: blur(12px);
+        transform: scale(1.1);
+      }
+      
+      .lock-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0,0,0,0.2);
+        z-index: 5;
+        color: white;
+        transition: background 0.2s;
+        border-radius: var(--radius-lg);
+      }
+      
+      .result-card.blurred:hover .lock-overlay {
+        background: rgba(0,0,0,0.4);
+      }
+      
+      .lock-icon {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 8px;
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+      }
+      
+      .lock-text {
+        font-size: 14px;
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+      
+      .style-btn.premium-style {
+        position: relative;
+        padding-right: 32px;
+        border: 1px solid rgba(255, 215, 0, 0.3);
+      }
+      
+      .crown-icon {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        color: #FFD700;
+      }
+      
+      .style-btn.premium-style:hover {
+        border-color: #FFD700;
+        background: linear-gradient(to right, white, rgba(255, 215, 0, 0.1));
+      }
+    </style>
+
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="nav-left">
+          <a href="#" class="brand">
+            <img 
+              src="https://cdn.prod.website-files.com/673728fe79d73c09073776cb/679041567d3aba15a78f1c6c_logo_icon.svg" 
+              alt="Vibe Code Logo" 
+              class="logo-icon-nav"
+            >
+            <div class="logo-text">Vibe Code</div>
+          </a>
+          
+          <div class="nav-menu">
+            <a href="#" class="nav-link">Product</a>
+            <a href="#" class="nav-link">Showcase</a>
+            <a href="#" class="nav-link">Pricing</a>
+          </div>
+        </div>
+
+        <div class="nav-right">
+          <a href="#" class="purple-button">Open App</a>
+          <button class="burger-menu">
+            <div class="burger-line"></div>
+            <div class="burger-line"></div>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <header>
+        <div>
+          <h1>AI Logo Generator</h1>
+          <p class="subtitle">Создайте уникальный логотип для вашего бренда за секунды с помощью искусственного интеллекта</p>
+        </div>
+    </header>
 
     <div class="widget-container">
       <!-- Input Section -->
       <section class="input-section">
-        <label class="section-label">Опишите ваш логотип</label>
-        <textarea
-          id="prompt-input"
-          class="prompt-textarea"
-          placeholder="Например: Минималистичный логотип для кофейни с чашкой кофе и листом..."
-        ></textarea>
+        <label class="section-label">Идея логотипа</label>
+        <div class="textarea-wrapper">
+          <textarea
+            id="prompt-input"
+            class="prompt-textarea"
+            placeholder="Опишите желаемый логотип, например: Минималистичный логотип для кофейни 'Moon Coffee' с полумесяцем и кофейным зерном, пастельные тона..."
+          ></textarea>
+        </div>
       </section>
 
       <!-- Upload Section -->
@@ -690,20 +1078,22 @@
               />
             </svg>
             <p class="upload-text">
-              Перетащите изображение или кликните для загрузки
+              Загрузите изображение для вдохновения
             </p>
-            <p class="upload-hint">JPG, PNG, WEBP, HEIC до 20MB</p>
+            <p class="upload-hint">JPG, PNG, HEIC до 20MB</p>
           </div>
           <div class="upload-preview">
-            <img
-              id="preview-image"
-              class="preview-image"
-              src=""
-              alt="Preview"
-            />
-            <div class="preview-info">
-              <p id="preview-name" class="preview-name"></p>
-              <p id="preview-size" class="preview-size"></p>
+            <div class="preview-left">
+                <img
+                  id="preview-image"
+                  class="preview-image"
+                  src=""
+                  alt="Preview"
+                />
+                <div class="preview-info">
+                  <p id="preview-name" class="preview-name"></p>
+                  <p id="preview-size" class="preview-size"></p>
+                </div>
             </div>
             <button id="remove-file" class="preview-remove">Удалить</button>
           </div>
@@ -718,70 +1108,71 @@
 
       <!-- Style Section -->
       <section class="style-section">
-        <label class="section-label">Выберите стиль</label>
+        <label class="section-label">Стиль</label>
         <div class="style-grid" id="style-grid">
-          <button class="style-btn active" data-style="minimalist">
-            Minimalist
-          </button>
+          <button class="style-btn active" data-style="minimalist">Minimalist</button>
           <button class="style-btn" data-style="geometric">Geometric</button>
           <button class="style-btn" data-style="lettermark">Lettermark</button>
-          <button class="style-btn" data-style="emblem">Emblem</button>
-          <button class="style-btn" data-style="abstract">Abstract</button>
-          <button class="style-btn" data-style="3d-render">3D Render</button>
+          <button class="style-btn premium-style" data-style="3d-render">
+            3D Render
+            <svg class="crown-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </button>
           <button class="style-btn" data-style="gradient">Gradient</button>
+          <button class="style-btn" data-style="abstract">Abstract</button>
+          <button class="style-btn premium-style" data-style="neon">
+            Neon
+            <svg class="crown-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </button>
           <button class="style-btn" data-style="vintage">Vintage</button>
           <button class="style-btn" data-style="hand-drawn">Hand-drawn</button>
           <button class="style-btn" data-style="monogram">Monogram</button>
-          <button class="style-btn" data-style="flat-design">
-            Flat Design
-          </button>
+          <button class="style-btn" data-style="flat-design">Flat Design</button>
           <button class="style-btn" data-style="line-art">Line Art</button>
           <button class="style-btn" data-style="badge">Badge</button>
           <button class="style-btn" data-style="mascot">Mascot</button>
-          <button class="style-btn" data-style="negative-space">
-            Negative Space
+          <button class="style-btn premium-style" data-style="cyberpunk">
+             Cyberpunk
+             <svg class="crown-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
           </button>
-          <button class="style-btn" data-style="retro">Retro</button>
-          <button class="style-btn" data-style="corporate">Corporate</button>
         </div>
-      </section>
-
-      <!-- Options Section -->
-      <section class="options-section">
-        <label class="option-checkbox" id="transparent-option">
-          <input type="checkbox" id="transparent-bg" />
-          <span class="checkbox-icon">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="3"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-          </span>
-          <span class="option-label">Прозрачный фон</span>
-        </label>
-        <label class="option-checkbox" id="hd-option">
-          <input type="checkbox" id="hd-download" />
-          <span class="checkbox-icon">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="3"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-          </span>
-          <span class="option-label">Скачать в HD</span>
-        </label>
       </section>
 
       <!-- Generate Button -->
       <section class="generate-section">
+        <!-- Options Section -->
+        <div class="options-row">
+            <label class="option-checkbox" id="transparent-option">
+              <input type="checkbox" id="transparent-bg" />
+              <span class="checkbox-icon">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="3"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              </span>
+              <span class="option-label">Прозрачный фон</span>
+            </label>
+            <label class="option-checkbox" id="hd-option">
+              <input type="checkbox" id="hd-download" />
+              <span class="checkbox-icon">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="3"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              </span>
+              <span class="option-label">High Quality (HD)</span>
+            </label>
+        </div>
+
         <button id="generate-btn" class="generate-btn">
-          <span id="btn-text">Сгенерировать</span>
+          <span id="btn-text">Сгенерировать логотип</span>
         </button>
       </section>
 
@@ -1129,6 +1520,37 @@
       }
 
       // ========================================
+      // Growth Hacking Logic
+      // ========================================
+
+      /**
+       * Shows the registration popup with custom text.
+       * @param {string} title - Title of the feature being accessed
+       */
+      function showRegistrationPopup(title = "Открой все возможности") {
+         const popup = document.querySelector('.popup');
+         const titleEl = popup.querySelector('.popup-title');
+         const textEl = popup.querySelector('.popup-text');
+         
+         titleEl.textContent = title;
+         textEl.textContent = "Эта функция доступна только зарегистрированным пользователям. Создайте аккаунт бесплатно!";
+         
+         popupOverlay.className = 'popup-overlay visible';
+      }
+
+      // Transparent Background Gate
+      transparentOption.addEventListener('click', (e) => {
+        e.preventDefault();
+        showRegistrationPopup("Прозрачный фон");
+      });
+      
+      // HD Option Gate
+      hdOption.addEventListener('click', (e) => {
+        e.preventDefault();
+        showRegistrationPopup("HD Качество (2048px)");
+      });
+
+      // ========================================
       // Logo Generation
       // ========================================
 
@@ -1141,6 +1563,13 @@
         if (!prompt) {
           showToast("Введите описание логотипа", "error");
           return;
+        }
+        
+        // Premium Style Gate
+        const activeBtn = document.querySelector('.style-btn.active');
+        if (activeBtn && activeBtn.classList.contains('premium-style')) {
+           showRegistrationPopup(`Стиль "${activeBtn.textContent.trim()}"`);
+           return;
         }
 
         if (isGenerating) return;
@@ -1215,22 +1644,49 @@
        * @param {string} prompt - The prompt used for generation
        */
       function displayResults(images, prompt) {
-        resultsGrid.innerHTML = images
+        // Prepare 4 items: first one is real, others are duplicates for "2+2" effect
+        // If we have 1 image, duplicate it.
+        const baseImage = images[0];
+        
+        // Items configuration
+        const items = [
+           { url: baseImage, blurred: false },
+           { url: baseImage, blurred: false }, // Duplicate for demo
+           { url: baseImage, blurred: true },
+           { url: baseImage, blurred: true }
+        ];
+
+        resultsGrid.innerHTML = items
           .map(
-            (url, index) => `
-                <div class="result-card">
-                    <img class="result-image" src="${url}" alt="Generated logo ${
-              index + 1
-            }">
-                    <div class="result-actions">
-                        <button class="download-btn" onclick="downloadImage('${url}', 'logo-${
-              index + 1
-            }.png')">
-                            ⬇ Скачать
-                        </button>
+            (item, index) => {
+               if (item.blurred) {
+                   return `
+                    <div class="result-card blurred" onclick="showRegistrationPopup('Разблокировать варианты')">
+                        <img class="result-image" src="${item.url}" alt="Hidden logo">
+                        <div class="lock-overlay">
+                           <svg class="lock-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                           </svg>
+                           <span class="lock-text">Открыть</span>
+                        </div>
                     </div>
-                </div>
-            `
+                   `;
+               } else {
+                   return `
+                    <div class="result-card">
+                        <div style="position:relative; overflow:hidden;">
+                            <img class="result-image" src="${item.url}" alt="Generated logo">
+                            <div class="watermark">VibeCode</div>
+                        </div>
+                        <div class="result-actions">
+                            <button class="download-btn" onclick="downloadImage('${item.url}', 'logo-${index + 1}.png')">
+                                ⬇ Скачать
+                            </button>
+                        </div>
+                    </div>
+                   `;
+               }
+            }
           )
           .join("");
       }
@@ -1319,15 +1775,6 @@
       });
 
       // Show popup when clicking premium options
-      transparentOption.addEventListener("click", (e) => {
-        e.preventDefault();
-        showPopup();
-      });
-
-      hdOption.addEventListener("click", (e) => {
-        e.preventDefault();
-        showPopup();
-      });
 
       // ========================================
       // Event Listeners

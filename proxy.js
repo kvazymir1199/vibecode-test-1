@@ -131,7 +131,7 @@ export default {
 
       // Add image-specific params for Image-to-Image
       if (isImageToImage) {
-        falInput.image_url = image_url;
+        falInput.image_urls = [image_url]; // API expects an array of URLs
         falInput.strength = 0.7; // Balance between original and generated
       }
 
@@ -213,7 +213,8 @@ export default {
           const imageUrls = images.map((img) => img.url || img).filter(Boolean);
 
           if (imageUrls.length === 0) {
-            throw new Error("No images found in FAL result");
+            console.error("Full FAL Result:", JSON.stringify(result, null, 2));
+            throw new Error(`No images found in FAL result. Status: ${status.status}, Result: ${JSON.stringify(result)}`);
           }
 
           return new Response(
