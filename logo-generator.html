@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Генератор логотипов на основе AI. Создайте уникальный логотип за секунды."
+    />
+    <title>Vibe Code — AI Logo Generator</title>
+
+    <!-- Geist Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- heic2any for HEIC/HEIF support -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"></script>
+
+    <style>
+      /* ========================================
+           CSS Variables (Light Theme)
+           ======================================== */
+      :root {
+        --primary: #4d3afb;
+        --primary-hover: #3d2fd9;
+        --primary-light: rgba(77, 58, 251, 0.08);
+        --text-primary: #131416;
+        --text-secondary: #717784;
+        --text-tertiary: #9da2ab;
+        --bg-white: #ffffff;
+        --bg-page: #f9f9f9;
+        --border-color: rgba(113, 119, 132, 0.12);
+        --success: #34c759;
+        --error: #ec2406;
+        --panel-shadow: 0px 4px 24px rgba(0, 0, 0, 0.04);
+        --radius-sm: 8px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-xl: 16px;
+      }
+
+      /* ========================================
+           CSS Reset
+           ======================================== */
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 32px 16px;
+      }
+
+      /* ========================================
+           Typography
+           ======================================== */
+      h1 {
+        font-size: 40px;
+        font-weight: 700;
+        color: var(--text-primary);
+        text-align: center;
+        margin-bottom: 8px;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-align: center;
+        margin-bottom: 32px;
+      }
+
+      .section-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+        display: block;
+      }
+
+      /* ========================================
+           Main Container
+           ======================================== */
+      .widget-container {
+        background: var(--bg-white);
+        border-radius: 24px;
+        max-width: 900px;
+        width: 100%;
+        padding: 32px;
+        box-shadow: var(--panel-shadow);
+      }
+
+      /* ========================================
+           Input Section
+           ======================================== */
+      .input-section {
+        margin-bottom: 24px;
+      }
+
+      .prompt-textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 16px;
+        background-color: var(--bg-page);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        font-family: inherit;
+        font-size: 15px;
+        color: var(--text-primary);
+        resize: vertical;
+        transition: border-color 0.2s, background-color 0.2s;
+      }
+
+      .prompt-textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        background-color: var(--bg-white);
+      }
+
+      .prompt-textarea::placeholder {
+        color: var(--text-tertiary);
+      }
+
+      /* ========================================
+           Upload Section
+           ======================================== */
+      .upload-section {
+        margin-bottom: 24px;
+      }
+
+      .upload-zone {
+        border: 2px dashed var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        background-color: var(--bg-page);
+      }
+
+      .upload-zone:hover {
+        border-color: var(--primary);
+        background-color: var(--primary-light);
+      }
+
+      .upload-zone.drag-over {
+        border-color: var(--primary);
+        background-color: var(--primary-light);
+        transform: scale(1.01);
+      }
+
+      .upload-zone.has-file {
+        border-style: solid;
+        border-color: var(--success);
+      }
+
+      .upload-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        color: var(--text-tertiary);
+      }
+
+      .upload-text {
+        font-size: 15px;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+      }
+
+      .upload-hint {
+        font-size: 13px;
+        color: var(--text-tertiary);
+      }
+
+      .hidden-input {
+        display: none;
+      }
+
+      /* Preview */
+      .upload-preview {
+        display: none;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .upload-zone.has-file .upload-preview {
+        display: flex;
+      }
+
+      .upload-zone.has-file .upload-placeholder {
+        display: none;
+      }
+
+      .preview-image {
+        width: 80px;
+        height: 80px;
+        border-radius: var(--radius-md);
+        object-fit: cover;
+      }
+
+      .preview-info {
+        flex: 1;
+        text-align: left;
+      }
+
+      .preview-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+      }
+
+      .preview-size {
+        font-size: 13px;
+        color: var(--text-tertiary);
+      }
+
+      .preview-remove {
+        background: none;
+        border: none;
+        color: var(--error);
+        cursor: pointer;
+        padding: 8px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      /* ========================================
+           Style Grid
+           ======================================== */
+      .style-section {
+        margin-bottom: 24px;
+      }
+
+      .style-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 8px;
+      }
+
+      .style-btn {
+        height: 40px;
+        background: var(--bg-page);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.15s;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 12px;
+      }
+
+      .style-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-light);
+      }
+
+      .style-btn.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: var(--bg-white);
+      }
+
+      /* ========================================
+           Generate Button
+           ======================================== */
+      .generate-section {
+        margin-bottom: 32px;
+      }
+
+      .generate-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 52px;
+        background-color: var(--primary);
+        color: var(--bg-white);
+        border: none;
+        border-radius: var(--radius-lg);
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+        gap: 8px;
+      }
+
+      .generate-btn:hover:not(:disabled) {
+        background-color: var(--primary-hover);
+      }
+
+      .generate-btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      .generate-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .generate-btn .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ========================================
+           Results Gallery
+           ======================================== */
+      .results-section {
+        display: none;
+      }
+
+      .results-section.visible {
+        display: block;
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 16px;
+      }
+
+      .result-card {
+        background: var(--bg-page);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .result-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      }
+
+      .result-image {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        display: block;
+      }
+
+      .result-actions {
+        padding: 12px;
+        display: flex;
+        gap: 8px;
+      }
+
+      .download-btn {
+        flex: 1;
+        height: 36px;
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .download-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-light);
+      }
+
+      /* Skeleton Loader */
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          #f0f0f0 25%,
+          #e0e0e0 50%,
+          #f0f0f0 75%
+        );
+        background-size: 200% 100%;
+        animation: skeleton-loading 1.5s infinite;
+      }
+
+      @keyframes skeleton-loading {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      .skeleton-card {
+        background: var(--bg-page);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .skeleton-image {
+        width: 100%;
+        aspect-ratio: 1;
+      }
+
+      .skeleton-actions {
+        padding: 12px;
+        height: 60px;
+      }
+
+      /* ========================================
+           Toast Notification
+           ======================================== */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--text-primary);
+        color: var(--bg-white);
+        padding: 12px 20px;
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        font-weight: 500;
+        opacity: 0;
+        transition: all 0.3s;
+        z-index: 1000;
+      }
+
+      .toast.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .toast.error {
+        background: var(--error);
+      }
+
+      .toast.success {
+        background: var(--success);
+      }
+
+      /* ========================================
+           Popup (Micro-conversion)
+           ======================================== */
+      .popup-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s;
+        z-index: 1000;
+      }
+
+      .popup-overlay.visible {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .popup {
+        background: var(--bg-white);
+        border-radius: var(--radius-xl);
+        padding: 32px;
+        max-width: 400px;
+        width: 90%;
+        transform: scale(0.9);
+        transition: transform 0.3s;
+      }
+
+      .popup-overlay.visible .popup {
+        transform: scale(1);
+      }
+
+      .popup-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        text-align: center;
+      }
+
+      .popup-text {
+        font-size: 15px;
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+        text-align: center;
+      }
+
+      .popup-btn {
+        display: block;
+        width: 100%;
+        height: 48px;
+        background: var(--primary);
+        color: var(--bg-white);
+        border: none;
+        border-radius: var(--radius-lg);
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .popup-btn:hover {
+        background: var(--primary-hover);
+      }
+
+      .popup-close {
+        display: block;
+        margin-top: 16px;
+        background: none;
+        border: none;
+        color: var(--text-tertiary);
+        font-size: 14px;
+        cursor: pointer;
+        width: 100%;
+        text-align: center;
+      }
+
+      /* ========================================
+           Checkbox Options
+           ======================================== */
+      .options-section {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .option-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      .option-checkbox input {
+        display: none;
+      }
+
+      .option-checkbox .checkbox-icon {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--border-color);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+      }
+
+      .option-checkbox:hover .checkbox-icon {
+        border-color: var(--primary);
+      }
+
+      .option-checkbox input:checked + .checkbox-icon {
+        background: var(--primary);
+        border-color: var(--primary);
+      }
+
+      .option-checkbox .checkbox-icon svg {
+        width: 12px;
+        height: 12px;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+
+      .option-checkbox input:checked + .checkbox-icon svg {
+        opacity: 1;
+      }
+
+      .option-label {
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      /* ========================================
+           Responsive
+           ======================================== */
+      @media (max-width: 640px) {
+        body {
+          padding: 16px;
+        }
+
+        h1 {
+          font-size: 28px;
+        }
+
+        .subtitle {
+          font-size: 16px;
+        }
+
+        .widget-container {
+          padding: 20px;
+        }
+
+        .style-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .results-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .options-section {
+          flex-direction: column;
+          gap: 12px;
+        }
+      }
+
+      @media (max-width: 320px) {
+        .style-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🎨 AI Logo Generator</h1>
+    <p class="subtitle">Создайте уникальный логотип за секунды</p>
+
+    <div class="widget-container">
+      <!-- Input Section -->
+      <section class="input-section">
+        <label class="section-label">Опишите ваш логотип</label>
+        <textarea
+          id="prompt-input"
+          class="prompt-textarea"
+          placeholder="Например: Минималистичный логотип для кофейни с чашкой кофе и листом..."
+        ></textarea>
+      </section>
+
+      <!-- Upload Section -->
+      <section class="upload-section">
+        <label class="section-label">Референс (опционально)</label>
+        <div id="upload-zone" class="upload-zone">
+          <div class="upload-placeholder">
+            <svg
+              class="upload-icon"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            <p class="upload-text">
+              Перетащите изображение или кликните для загрузки
+            </p>
+            <p class="upload-hint">JPG, PNG, WEBP, HEIC до 20MB</p>
+          </div>
+          <div class="upload-preview">
+            <img
+              id="preview-image"
+              class="preview-image"
+              src=""
+              alt="Preview"
+            />
+            <div class="preview-info">
+              <p id="preview-name" class="preview-name"></p>
+              <p id="preview-size" class="preview-size"></p>
+            </div>
+            <button id="remove-file" class="preview-remove">Удалить</button>
+          </div>
+        </div>
+        <input
+          type="file"
+          id="file-input"
+          class="hidden-input"
+          accept=".jpg,.jpeg,.png,.webp,.heic,.heif"
+        />
+      </section>
+
+      <!-- Style Section -->
+      <section class="style-section">
+        <label class="section-label">Выберите стиль</label>
+        <div class="style-grid" id="style-grid">
+          <button class="style-btn active" data-style="minimalist">
+            Minimalist
+          </button>
+          <button class="style-btn" data-style="geometric">Geometric</button>
+          <button class="style-btn" data-style="lettermark">Lettermark</button>
+          <button class="style-btn" data-style="emblem">Emblem</button>
+          <button class="style-btn" data-style="abstract">Abstract</button>
+          <button class="style-btn" data-style="3d-render">3D Render</button>
+          <button class="style-btn" data-style="gradient">Gradient</button>
+          <button class="style-btn" data-style="vintage">Vintage</button>
+          <button class="style-btn" data-style="hand-drawn">Hand-drawn</button>
+          <button class="style-btn" data-style="monogram">Monogram</button>
+          <button class="style-btn" data-style="flat-design">
+            Flat Design
+          </button>
+          <button class="style-btn" data-style="line-art">Line Art</button>
+          <button class="style-btn" data-style="badge">Badge</button>
+          <button class="style-btn" data-style="mascot">Mascot</button>
+          <button class="style-btn" data-style="negative-space">
+            Negative Space
+          </button>
+          <button class="style-btn" data-style="retro">Retro</button>
+          <button class="style-btn" data-style="corporate">Corporate</button>
+        </div>
+      </section>
+
+      <!-- Options Section -->
+      <section class="options-section">
+        <label class="option-checkbox" id="transparent-option">
+          <input type="checkbox" id="transparent-bg" />
+          <span class="checkbox-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+          <span class="option-label">Прозрачный фон</span>
+        </label>
+        <label class="option-checkbox" id="hd-option">
+          <input type="checkbox" id="hd-download" />
+          <span class="checkbox-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+          <span class="option-label">Скачать в HD</span>
+        </label>
+      </section>
+
+      <!-- Generate Button -->
+      <section class="generate-section">
+        <button id="generate-btn" class="generate-btn">
+          <span id="btn-text">Сгенерировать</span>
+        </button>
+      </section>
+
+      <!-- Results Section -->
+      <section id="results-section" class="results-section">
+        <label class="section-label">Результаты</label>
+        <div id="results-grid" class="results-grid"></div>
+      </section>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Popup -->
+    <div id="popup-overlay" class="popup-overlay">
+      <div class="popup">
+        <h3 class="popup-title">🚀 Открой все функции</h3>
+        <p class="popup-text">
+          Зарегистрируйся, чтобы получить доступ к HD-качеству и прозрачному
+          фону
+        </p>
+        <button
+          class="popup-btn"
+          onclick="window.open('https://overchat.ai', '_blank')"
+        >
+          Зарегистрироваться
+        </button>
+        <button id="popup-close" class="popup-close">Закрыть</button>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * Vibe Code Logo Generator
+       * Main JavaScript logic for the logo generation widget.
+       *
+       * @author Vibe Code
+       * @version 1.0.0
+       */
+
+      // ========================================
+      // Configuration
+      // ========================================
+
+      /** Cloudflare Worker URL for API proxy */
+      const PROXY_URL = 'https://super-leaf-bad6.denismironv8.workers.dev/';
+
+      /** LocalStorage key for session data */
+      const STORAGE_KEY = "landing_data";
+
+      /** Maximum file size in bytes (20MB) */
+      const MAX_FILE_SIZE = 20 * 1024 * 1024;
+
+      /** Maximum image dimension for resize */
+      const MAX_IMAGE_SIZE = 2048;
+
+      /** Supported file formats */
+      const SUPPORTED_FORMATS = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/heic",
+        "image/heif",
+      ];
+
+      // ========================================
+      // DOM Elements
+      // ========================================
+      const promptInput = document.getElementById("prompt-input");
+      const uploadZone = document.getElementById("upload-zone");
+      const fileInput = document.getElementById("file-input");
+      const previewImage = document.getElementById("preview-image");
+      const previewName = document.getElementById("preview-name");
+      const previewSize = document.getElementById("preview-size");
+      const removeFileBtn = document.getElementById("remove-file");
+      const styleGrid = document.getElementById("style-grid");
+      const generateBtn = document.getElementById("generate-btn");
+      const btnText = document.getElementById("btn-text");
+      const resultsSection = document.getElementById("results-section");
+      const resultsGrid = document.getElementById("results-grid");
+      const toast = document.getElementById("toast");
+      const popupOverlay = document.getElementById("popup-overlay");
+      const popupClose = document.getElementById("popup-close");
+      const transparentOption = document.getElementById("transparent-option");
+      const hdOption = document.getElementById("hd-option");
+
+      // ========================================
+      // State
+      // ========================================
+      let selectedStyle = "minimalist";
+      let uploadedFile = null;
+      let uploadedFileUrl = null;
+      let isGenerating = false;
+
+      // ========================================
+      // Toast Notifications
+      // ========================================
+
+      /**
+       * Shows a toast notification.
+       *
+       * @param {string} message - Message to display
+       * @param {string} type - Type of toast ('error', 'success', or default)
+       * @param {number} duration - Duration in milliseconds
+       */
+      function showToast(message, type = "", duration = 3000) {
+        toast.textContent = message;
+        toast.className = "toast visible " + type;
+
+        setTimeout(() => {
+          toast.className = "toast";
+        }, duration);
+      }
+
+      // ========================================
+      // Style Selection
+      // ========================================
+      styleGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".style-btn");
+        if (!btn) return;
+
+        document
+          .querySelectorAll(".style-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedStyle = btn.dataset.style;
+      });
+
+      // ========================================
+      // File Upload
+      // ========================================
+
+      /**
+       * Handles file selection and validation.
+       *
+       * @param {File} file - The selected file
+       */
+      async function handleFile(file) {
+        // Validate file size
+        if (file.size > MAX_FILE_SIZE) {
+          showToast("Файл слишком большой. Максимальный размер: 20MB", "error");
+          return;
+        }
+
+        // Validate file type
+        const fileType = file.type.toLowerCase();
+        const fileName = file.name.toLowerCase();
+        const isHeic =
+          fileName.endsWith(".heic") ||
+          fileName.endsWith(".heif") ||
+          fileType.includes("heic") ||
+          fileType.includes("heif");
+
+        if (!SUPPORTED_FORMATS.includes(fileType) && !isHeic) {
+          showToast(
+            "Неподдерживаемый формат. Используйте JPG, PNG, WEBP или HEIC",
+            "error"
+          );
+          return;
+        }
+
+        showToast("Загрузка файла...", "", 2000);
+
+        try {
+          let processedFile = file;
+
+          // Convert HEIC to PNG
+          if (isHeic) {
+            showToast("Конвертация HEIC...", "", 2000);
+            const blob = await heic2any({
+              blob: file,
+              toType: "image/png",
+              quality: 0.9,
+            });
+            processedFile = new File(
+              [blob],
+              file.name.replace(/\.(heic|heif)$/i, ".png"),
+              {
+                type: "image/png",
+              }
+            );
+          }
+
+          // Resize if needed
+          processedFile = await resizeImage(processedFile);
+
+          // Update state
+          uploadedFile = processedFile;
+
+          // Show preview
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            previewImage.src = e.target.result;
+            previewName.textContent = processedFile.name;
+            previewSize.textContent = formatFileSize(processedFile.size);
+            uploadZone.classList.add("has-file");
+          };
+          reader.readAsDataURL(processedFile);
+
+          showToast("Файл загружен", "success");
+        } catch (err) {
+          console.error("File processing error:", err);
+          showToast("Ошибка обработки файла", "error");
+        }
+      }
+
+      /**
+       * Resizes an image if it exceeds maximum dimensions.
+       *
+       * @param {File} file - The image file
+       * @returns {Promise<File>} Resized file or original if no resize needed
+       */
+      async function resizeImage(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const { width, height } = img;
+
+            // Check if resize is needed
+            if (width <= MAX_IMAGE_SIZE && height <= MAX_IMAGE_SIZE) {
+              resolve(file);
+              return;
+            }
+
+            // Calculate new dimensions
+            let newWidth, newHeight;
+            if (width > height) {
+              newWidth = MAX_IMAGE_SIZE;
+              newHeight = Math.round(height * (MAX_IMAGE_SIZE / width));
+            } else {
+              newHeight = MAX_IMAGE_SIZE;
+              newWidth = Math.round(width * (MAX_IMAGE_SIZE / height));
+            }
+
+            // Create canvas and draw resized image
+            const canvas = document.createElement("canvas");
+            canvas.width = newWidth;
+            canvas.height = newHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, newWidth, newHeight);
+
+            // Convert to blob
+            canvas.toBlob(
+              (blob) => {
+                const resizedFile = new File([blob], file.name, {
+                  type: file.type || "image/png",
+                });
+                resolve(resizedFile);
+              },
+              file.type || "image/png",
+              0.9
+            );
+          };
+          img.onerror = reject;
+          img.src = URL.createObjectURL(file);
+        });
+      }
+
+      /**
+       * Formats file size to human-readable string.
+       *
+       * @param {number} bytes - File size in bytes
+       * @returns {string} Formatted file size
+       */
+      function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+
+      // Click to upload
+      uploadZone.addEventListener("click", (e) => {
+        if (
+          e.target === removeFileBtn ||
+          uploadZone.classList.contains("has-file")
+        )
+          return;
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) handleFile(file);
+      });
+
+      // Drag and drop
+      uploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("drag-over");
+      });
+
+      uploadZone.addEventListener("dragleave", () => {
+        uploadZone.classList.remove("drag-over");
+      });
+
+      uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("drag-over");
+        const file = e.dataTransfer.files[0];
+        if (file) handleFile(file);
+      });
+
+      // Remove file
+      removeFileBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        uploadedFile = null;
+        uploadedFileUrl = null;
+        fileInput.value = "";
+        uploadZone.classList.remove("has-file");
+        previewImage.src = "";
+      });
+
+      // ========================================
+      // File Upload to Server
+      // ========================================
+
+      /**
+       * Uploads a file to Overchat API and returns the URL.
+       *
+       * @param {File} file - The file to upload
+       * @returns {Promise<string>} URL of the uploaded file
+       */
+      async function uploadFileToServer(file) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch("https://api.overchat.ai/v1/chat/upload", {
+          method: "POST",
+          headers: {
+            "X-Device-Platform": "web",
+            "X-Device-Language": navigator.language || "en-US",
+            "X-Device-Uuid": "anon",
+            "X-Device-Version": "1.0.0",
+            Origin: "https://overchat.ai",
+          },
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error("Upload failed");
+        }
+
+        const data = await response.json();
+        return data.link;
+      }
+
+      // ========================================
+      // Logo Generation
+      // ========================================
+
+      /**
+       * Generates logos based on prompt and settings.
+       */
+      async function generateLogos() {
+        const prompt = promptInput.value.trim();
+
+        if (!prompt) {
+          showToast("Введите описание логотипа", "error");
+          return;
+        }
+
+        if (isGenerating) return;
+        isGenerating = true;
+
+        // UI loading state
+        generateBtn.disabled = true;
+        btnText.innerHTML = '<span class="spinner"></span> Генерация...';
+
+        // Show skeleton loaders
+        resultsSection.classList.add("visible");
+        resultsGrid.innerHTML = Array(4)
+          .fill(
+            `
+                <div class="skeleton-card">
+                    <div class="skeleton-image skeleton"></div>
+                    <div class="skeleton-actions skeleton"></div>
+                </div>
+            `
+          )
+          .join("");
+
+        try {
+          // Upload image if present
+          let imageUrl = null;
+          if (uploadedFile) {
+            showToast("Загрузка изображения на сервер...", "", 3000);
+            imageUrl = await uploadFileToServer(uploadedFile);
+          }
+
+          // Call proxy API
+          const response = await fetch(PROXY_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              prompt: prompt,
+              image_url: imageUrl,
+              style: selectedStyle,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!data.success || !data.images?.length) {
+            throw new Error(data.details || "Generation failed");
+          }
+
+          // Display results
+          displayResults(data.images, prompt);
+
+          // Save to LocalStorage
+          saveToLocalStorage(data.images, prompt);
+
+          showToast("Логотипы сгенерированы!", "success");
+        } catch (err) {
+          console.error("Generation error:", err);
+          showToast("Ошибка генерации: " + err.message, "error");
+          resultsSection.classList.remove("visible");
+        } finally {
+          isGenerating = false;
+          generateBtn.disabled = false;
+          btnText.textContent = "Сгенерировать";
+        }
+      }
+
+      /**
+       * Displays generated logos in the results grid.
+       *
+       * @param {string[]} images - Array of image URLs
+       * @param {string} prompt - The prompt used for generation
+       */
+      function displayResults(images, prompt) {
+        resultsGrid.innerHTML = images
+          .map(
+            (url, index) => `
+                <div class="result-card">
+                    <img class="result-image" src="${url}" alt="Generated logo ${
+              index + 1
+            }">
+                    <div class="result-actions">
+                        <button class="download-btn" onclick="downloadImage('${url}', 'logo-${
+              index + 1
+            }.png')">
+                            ⬇ Скачать
+                        </button>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      /**
+       * Downloads an image from URL.
+       *
+       * @param {string} url - Image URL
+       * @param {string} filename - Download filename
+       */
+      async function downloadImage(url, filename) {
+        try {
+          const response = await fetch(url);
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(blobUrl);
+
+          showToast("Загрузка началась", "success");
+        } catch (err) {
+          console.error("Download error:", err);
+          showToast("Ошибка загрузки", "error");
+        }
+      }
+
+      // ========================================
+      // LocalStorage
+      // ========================================
+
+      /**
+       * Saves generation data to LocalStorage.
+       *
+       * @param {string[]} images - Array of image URLs
+       * @param {string} prompt - The prompt used
+       */
+      function saveToLocalStorage(images, prompt) {
+        const data = {
+          files: images.map((url) => ({ original: url })),
+          prompt: prompt,
+          botUrl: "logo-generator",
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      /**
+       * Restores session from LocalStorage.
+       */
+      function restoreSession() {
+        try {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (data && data.prompt) {
+            promptInput.value = data.prompt;
+          }
+          if (data && data.files?.length) {
+            displayResults(
+              data.files.map((f) => f.original),
+              data.prompt
+            );
+            resultsSection.classList.add("visible");
+          }
+        } catch (err) {
+          console.error("Session restore error:", err);
+        }
+      }
+
+      // ========================================
+      // Popup (Micro-conversions)
+      // ========================================
+      function showPopup() {
+        popupOverlay.classList.add("visible");
+      }
+
+      function hidePopup() {
+        popupOverlay.classList.remove("visible");
+      }
+
+      popupClose.addEventListener("click", hidePopup);
+      popupOverlay.addEventListener("click", (e) => {
+        if (e.target === popupOverlay) hidePopup();
+      });
+
+      // Show popup when clicking premium options
+      transparentOption.addEventListener("click", (e) => {
+        e.preventDefault();
+        showPopup();
+      });
+
+      hdOption.addEventListener("click", (e) => {
+        e.preventDefault();
+        showPopup();
+      });
+
+      // ========================================
+      // Event Listeners
+      // ========================================
+      generateBtn.addEventListener("click", generateLogos);
+
+      // Keyboard shortcut (Ctrl/Cmd + Enter)
+      promptInput.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          generateLogos();
+        }
+      });
+
+      // ========================================
+      // Initialization
+      // ========================================
+      restoreSession();
+    </script>
+  </body>
+</html>
